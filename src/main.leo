@@ -14,7 +14,7 @@ TODO:
 
 ====================================================================================================================  
 */
-program token.aleo {
+program aizxkcdbtc.aleo {
     mapping balances: address => u64;  // On-chain mapping between user addresses and public token balances
 
     record Token {
@@ -48,6 +48,17 @@ program token.aleo {
     ====================================================================================================================  
     */
 
+    async transition mint_public(recipient : address, amount : u64) -> Future {
+        let addr_check: Future = workshop_ofac.aleo/address_check(recipient);
+        return mint_public_onchain(recipient, amount, addr_check);
+    }
+
+    async function mint_public_onchain(recipient : address, amount : u64, addr_check: Future) {
+        addr_check.await();
+        let current_balance: u64 = balances.get_or_use(recipient, 0u64);
+        balances.set(recipient, current_balance + amount);
+    }
+
     
     //                                       CODE-ALONG DURING WORKSHOP
 
@@ -70,18 +81,18 @@ program token.aleo {
     ====================================================================================================================  
     */
 
-    // async transition mint_private(
-    //     private recipient: address, 
-    //     private amount: u64
-    // ) -> (Token,Future) {
-    //     // TODO: Fill in here
+    async transition mint_private(private recipient: address, private amount: u64) -> (Token,Future) {
+        let addr_check: Future = workshop_ofac.aleo/address_check(recipient);
+        let new_token : Token = Token {
+            owner: recipient,
+            amount: amount,
+        };
+        return (new_token, mint_private_onchain(addr_check));
+    }
 
-    // }
-    // async function mint_private_onchain(
-    //     address_check : Future
-    // ){
-    //     // TODO: Fill in here
-    // }
+    async function mint_private_onchain(address_check : Future){
+        address_check.await();
+    }
 
     /*
     ====================================================================================================================
